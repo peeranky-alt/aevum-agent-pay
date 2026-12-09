@@ -1,0 +1,12 @@
+{
+  "chainId": 44005,
+  "chainName": "QDay Aevum Testnet",
+  "rpc": "https://rpc-test.qday.info",
+  "explorer": "https://explorer-test.qday.info",
+  "tusd8": "0x456569838f1d43009A91ebA4263147Afd7233483",
+  "deployer": "0x772C42a4A0fe758C5a67Ee2FF4B3A47eB0e5b5a1",
+  "agentPay": null,
+  "txHash": null,
+  "status": "pending-funds",
+  "notes": "Deployer holds 0 tQDAY as of 2026-12-04 (verified on-chain); deployment is blocked on faucet funding only. The deploy script was proven end-to-end on a local anvil chain (AgentPay 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 in the smoke test; Deploy.s.sol itself deployed 0xd02dc020614FceC7847bF038106A9373ee899D0c locally) and simulates cleanly against the live Aevum RPC (forge script, no broadcast). Because the deployer nonce on Aevum is still 0, the real deployment is predicted to land at 0xd02dc020614FceC7847bF038106A9373ee899D0c — update agentPay/txHash and set status to deployed after the real broadcast. MockTUSD8 must never be deployed to testnet."
+}

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aevum Agent Pay — x402-style agent payment escrow</title>
+<style>
+  :root {
+    --bg: #0b0f17; --panel: #121826; --panel2: #0f1522; --line: #22304a;
+    --text: #e8eef7; --muted: #93a1b8; --accent: #5aa9ff; --green: #34d399;
+    --amber: #fbbf24; --red: #f87171; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+  header { padding: 28px 20px 8px; max-width: 960px; margin: 0 auto; }
+  header h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 0; color: var(--muted); max-width: 720px; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px 20px 48px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; margin: 14px 0; }
+  .card h2 { margin: 0 0 4px; font-size: 18px; }
+  .card h2 .step { color: var(--accent); font-family: var(--mono); font-size: 14px; margin-right: 8px; }
+  .card p.desc { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); flex: 1 1 160px; }
+  input, select { background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 9px 10px; font-size: 14px; font-family: var(--mono); width: 100%; }
+  input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  button { background: var(--accent); color: #06101f; border: 0; border-radius: 8px;
+    padding: 10px 16px; font-size: 14px; font-weight: 650; cursor: pointer; }
+  button:hover { filter: brightness(1.1); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button.danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+  .status { font-family: var(--mono); font-size: 13px; word-break: break-all; }
+  .ok { color: var(--green); } .warn { color: var(--amber); } .err { color: var(--red); }
+  .muted { color: var(--muted); }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px;
+    font-weight: 650; border: 1px solid var(--line); }
+  .pill.green { color: var(--green); border-color: var(--green); }
+  .pill.amber { color: var(--amber); border-color: var(--amber); }
+  .pill.red { color: var(--red); border-color: var(--red); }
+  #log { background: #070b12; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; white-space: pre-wrap;
+    word-break: break-all; max-height: 320px; overflow-y: auto; margin: 14px 0; }
+  #log .t { color: var(--muted); }
+  #receipt { display: none; }
+  #receipt table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  #receipt td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  #receipt td:first-child { color: var(--muted); width: 160px; }
+  #receipt td:last-child { font-family: var(--mono); word-break: break-all; }
+  a { color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  footer { max-width: 960px; margin: 0 auto; padding: 0 20px 32px; color: var(--muted); font-size: 13px; }
+  .banner { border: 1px solid var(--amber); background: #2a2103; color: #fde68a;
+    border-radius: 12px; padding: 12px 16px; margin: 14px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aevum <span>Agent Pay</span></h1>
+  <p>x402-style payment escrow for AI agents on the QDay Aevum Testnet.
+     A principal funds a <b>scoped session</b> (budget, per-transaction cap, expiry) for one
+     agent and one merchant. The merchant invoices, the agent settles on-chain, and the
+     <b>PaymentSettled</b> event is the verifiable receipt. The principal can revoke and
+     reclaim the unspent balance at any time.</p>
+</header>
+
+<main>
+  <div id="deployBanner" class="banner" style="display:none"></div>
+
+  <!-- Step 0 · Wallet -->
+  <section class="card" id="card-connect">
+    <h2><span class="step">0</span>Connect wallet</h2>
+    <p class="desc">MetaMask on the QDay Aevum Testnet (chain 44005). The button adds the
+       network automatically (EIP-3085) if it is missing.</p>
+    <div class="row">
+      <button id="btnConnect">Connect MetaMask</button>
+      <button id="btnSwitch" class="secondary" disabled>Switch to Aevum Testnet</button>
+    </div>
+    <p class="status" id="walletStatus">Not connected.</p>
+    <p class="status" id="balanceStatus"></p>
+  </section>
+
+  <!-- Session status -->
+  <section class="card">
+    <h2>Session status</h2>
+    <p class="desc">Read the live state of any session straight from the contract.</p>
+    <div class="row">
+      <label>Session ID <input id="lookupSessionId" type="number" min="0" value="0"></label>
+      <button id="btnLookup" class="secondary">Look up session</button>
+    </div>
+    <p class="status" id="sessionStatus">No session looked up yet.</p>
+  </section>
+
+  <!-- Step 1 · Approve -->
+  <section class="card">
+    <h2><span class="step">1</span>Approve tUSD8</h2>
+    <p class="desc">Let AgentPay pull the session budget from your wallet. tUSD8 has 6 decimals.
+       Approve at least the budget you plan to fund in step 2.</p>
+    <div class="row">
+      <label>Amount (tUSD8) <input id="approveAmount" type="number" min="0" step="0.000001" value="100"></label>
+      <button id="btnApprove">Approve tUSD8</button>
+    </div>
+    <p class="status" id="approveStatus"></p>
+  </section>
+
+  <!-- Step 2 · Create session -->
+  <section class="card">
+    <h2><span class="step">2</span>Create session</h2>
+    <p class="desc">Open a scoped session: one agent, one merchant, a budget, a per-transaction
+       cap and an expiry. The budget is escrowed in the contract. In this demo the
+       connected wallet plays all three roles by default — paste different addresses to
+       split the roles across wallets.</p>
+    <div class="row">
+      <label>Agent address <input id="agentAddr" placeholder="0x… (defaults to your wallet)"></label>
+      <label>Merchant address <input id="merchantAddr" placeholder="0x… (defaults to your wallet)"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label>Budget (tUSD8) <input id="budget" type="number" min="0" step="0.000001" value="100"></label>
+      <label>Per-tx cap (tUSD8) <input id="perTxCap" type="number" min="0" step="0.000001" value="25"></label>
+      <label>Duration (hours) <input id="durationH" type="number" min="0" step="0.01" value="24"></label>
+      <button id="btnCreateSession">Create session</button>
+    </div>
+    <p class="status" id="sessionCreateStatus"></p>
+  </section>
+
+  <div class="grid2">
+    <!-- Step 3 · Invoice -->
+    <section class="card">
+      <h2><span class="step">3</span>Create invoice</h2>
+      <p class="desc">The merchant raises an x402-style payment request against the session.
+         The invoice ID must be unique within the session; the amount must fit the per-tx cap.</p>
+      <div class="row">
+        <label>Session ID <input id="invoiceSessionId" type="number" min="0" value="0"></label>
+        <label>Invoice ID (text) <input id="invoiceIdText" value="invoice-001"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label>Amount (tUSD8) <input id="invoiceAmount" type="number" min="0" step="0.000001" value="10"></label>
+        <button id="btnCreateInvoice">Create invoice</button>
+      </div>
+      <p class="status" id="invoiceStatus"></p>
+    </section>
+
+    <!-- Step 4 · Settle -->
+    <section class="card">
+      <h2><span class="step">4</span>Settle invoice</h2>
+      <p class="desc">The agent pays the invoice from the session escrow. Settlement is
+         idempotent: the <span class="status">paid</span> flag flips before the transfer, so a
+         retry can never double-pay — it reverts with <span class="status">InvoiceAlreadyPaid</span>.</p>
+      <div class="row">
+        <label>Session ID <input id="settleSessionId" type="number" min="0" value="0"></label>
+        <label>Invoice ID (text) <input id="settleInvoiceIdText" value="invoice-001"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="btnSettle">Settle invoice</button>
+      </div>
+      <p class="status" id="settleStatus"></p>
+    </section>
+  </div>
+
+  <!-- Step 5 · Receipt -->
+  <section class="card" id="receipt">
+    <h2><span class="step">5</span>Payment receipt — PaymentSettled</h2>
+    <p class="desc">The verifiable receipt is the <span class="status">PaymentSettled</span> event
+       emitted exactly once per invoice. Anyone can verify it on the explorer.</p>
+    <table id="receiptTable"></table>
+    <p style="margin-top:12px"><a id="receiptLink" href="#" target="_blank" rel="noopener">View transaction on the Aevum explorer ↗</a></p>
+  </section>
+
+  <!-- Controls -->
+  <section class="card">
+    <h2>Principal controls — revoke &amp; refund</h2>
+    <p class="desc">The principal can revoke a live session at any time and get the unspent
+       remainder back. After expiry, anyone can trigger the refund with
+       <span class="status">refundExpired</span> (e.g. a keeper). The principal can also top a
+       live session up.</p>
+    <div class="row">
+      <label>Session ID <input id="ctrlSessionId" type="number" min="0" value="0"></label>
+      <label>Top-up amount (tUSD8) <input id="topupAmount" type="number" min="0" step="0.000001" value="50"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnTopUp" class="secondary">Top up session</button>
+      <button id="btnRevoke" class="danger">Revoke session &amp; refund</button>
+      <button id="btnRefundExpired" class="secondary">Refund expired session</button>
+    </div>
+    <p class="status" id="ctrlStatus"></p>
+  </section>
+
+  <!-- Activity log -->
+  <section>
+    <h2 style="font-size:16px;margin:18px 0 0">Activity log</h2>
+    <div id="log"><span class="t">Waiting for wallet connection…</span></div>
+  </section>
+</main>
+
+<footer>
+  Aevum Agent Pay — Aevum Builder Challenge #1, Native AI Assistants track.
+  Contracts: <span class="status">src/AgentPay.sol</span> (escrow/sessions) +
+  <span class="status">src/MockTUSD8.sol</span> (test-only token stand-in).
+  Real tUSD8 on testnet: <span class="status">0x456569838f1d43009A91ebA4263147Afd7233483</span> (6 decimals).
+  Demo only — no real funds. See the project README for setup, the test suite and the deployment status.
+</footer>
+
+<script type="module">
+import { createWalletClient, createPublicClient, custom, http, parseUnits, formatUnits,
+         keccak256, toHex, getAddress } from "https://cdn.jsdelivr.net/npm/viem@2.37.3/+esm";
+import { config, AGENT_PAY_NOT_DEPLOYED } from "./config.js";
+
+// --- minimal ERC-20 surface the demo needs (balance / allowance / approve) ---
+const ERC20_ABI = [
+  { type: "function", name: "balanceOf", stateMutability: "view",
+    inputs: [{ name: "a", type: "address" }], outputs: [{ name: "", type: "uint256" }] },
+  { type: "function", name: "allowance", stateMutability: "view",
+    inputs: [{ name: "o", type: "address" }, { name: "s", type: "address" }],
+    outputs: [{ name: "", type: "uint256" }] },
+  { type: "function", name: "approve", stateMutability: "nonpayable",
+    inputs: [{ name: "s", type: "address" }, { name: "a", type: "uint256" }],
+    outputs: [{ name: "", type: "bool" }] },
+  { type: "function", name: "decimals", stateMutability: "view", inputs: [], outputs: [{ name: "", type: "uint8" }] },
+  { type: "function", name: "symbol", stateMutability: "view", inputs: [], outputs: [{ name: "", type: "string" }] },
+];
+
+const AEVUM = {
+  id: config.chainId, name: config.chainName,
+  nativeCurrency: { name: "tQDAY", symbol: "tQDAY", decimals: 18 },
+  rpcUrls: { default: { http: [config.rpcUrl] } },
+  blockExplorers: { default: { name: "Aevum Explorer", url: config.explorerUrl } },
+};
+
+const $ = (id) => document.getElementById(id);
+const logEl = $("log");
+let walletClient = null, publicClient = null, account = null, agentPayAbi = null;
+
+function log(msg, cls = "") {
+  const line = document.createElement("div");
+  const t = new Date().toLocaleTimeString();
+  line.innerHTML = `<span class="t">[${t}]</span> <span class="${cls}">${msg}</span>`;
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function setStatus(el, msg, cls = "") { el.innerHTML = `<span class="${cls}">${msg}</span>`; }
+function shortErr(e) {
+  // Surface the revert reason instead of a raw viem blob.
+  return (e?.shortMessage || e?.cause?.shortMessage || e?.message || String(e))
+    .replace(/\n/g, " ").slice(0, 600);
+}
+function invoiceIdBytes(text) { return keccak256(toHex(text)); }
+function needDeployed() {
+  if (AGENT_PAY_NOT_DEPLOYED) throw new Error(
+    "AgentPay is not deployed on the Aevum Testnet yet — demo/config.js still holds the " +
+    "0x0000…0000 placeholder. Deploy first (README → Testnet deployment), then fill in the address.");
+}
+async function waitReceipt(hash, label) {
+  log(`${label} submitted: <a href="${config.explorerUrl}/tx/${hash}" target="_blank" rel="noopener">${hash}</a>`);
+  const receipt = await publicClient.waitForTransactionReceipt({ hash });
+  if (receipt.status !== "success") throw new Error(`${label} reverted on-chain (tx ${hash}).`);
+  log(`${label} confirmed in block ${receipt.blockNumber}.`, "ok");
+  return receipt;
+}
+
+async function loadAbi() {
+  const res = await fetch("./agentpay-abi.json");
+  if (!res.ok) throw new Error("Could not load agentpay-abi.json — serve this folder over HTTP (e.g. the Docker image or `npx serve demo`), not file://.");
+  agentPayAbi = await res.json();
+  log(`Loaded AgentPay ABI (${agentPayAbi.length} entries) from agentpay-abi.json.`);
+}
+
+// --- wallet ---------------------------------------------------------------
+async function connect() {
+  if (!window.ethereum) {
+    setStatus($("walletStatus"), "No injected wallet found. Install MetaMask and reload.", "err");
+    return;
+  }
+  try {
+    const [addr] = await window.ethereum.request({ method: "eth_requestAccounts" });
+    account = getAddress(addr);
+    walletClient = createWalletClient({ account, chain: AEVUM, transport: custom(window.ethereum) });
+    publicClient = createPublicClient({ chain: AEVUM, transport: custom(window.ethereum) });
+    setStatus($("walletStatus"), `Connected: <b>${account}</b>`, "ok");
+    $("btnSwitch").disabled = false;
+    log(`Wallet connected: ${account}`, "ok");
+    await ensureChain();
+    await refreshBalance();
+  } catch (e) { setStatus($("walletStatus"), `Connect failed: ${shortErr(e)}`, "err"); }
+}
+
+async function ensureChain() {
+  const chainId = await walletClient.getChainId();
+  if (chainId === config.chainId) { log(`Already on ${config.chainName} (${chainId}).`, "ok"); return; }
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain",
+      params: [{ chainId: "0x" + config.chainId.toString(16) }] });
+    log(`Switched to ${config.chainName}.`, "ok");
+  } catch (e) {
+    if (e?.code === 4902) { // chain not added — add it (EIP-3085)
+      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
+        chainId: "0x" + config.chainId.toString(16), chainName: config.chainName,
+        nativeCurrency: { name: "tQDAY", symbol: "tQDAY", decimals: 18 },
+        rpcUrls: [config.rpcUrl], blockExplorerUrls: [config.explorerUrl],
+      }]});
+      log(`Added ${config.chainName} to MetaMask.`, "ok");
+    } else { throw e; }
+  }
+}
+
+async function refreshBalance() {
+  try {
+    const [bal, dec, sym] = await Promise.all([
+      publicClient.readContract({ address: config.tusd8Address, abi: ERC20_ABI, functionName: "balanceOf", args: [account] }),
+      publicClient.readContract({ address: config.tusd8Address, abi: ERC20_ABI, functionName: "decimals" }),
+      publicClient.readContract({ address: config.tusd8Address, abi: ERC20_ABI, functionName: "symbol" }),
+    ]);
+    setStatus($("balanceStatus"), `tUSD8 balance: <b>${formatUnits(bal, dec)} ${sym}</b>`, "ok");
+  } catch (e) { setStatus($("balanceStatus"), `Could not read tUSD8 balance: ${shortErr(e)}`, "err"); }
+}
+
+function requireWallet() {
+  if (!walletClient || !account) throw new Error("Connect your wallet first (step 0).");
+}
+
+// --- step 1: approve --------------------------------------------------------
+async function approve() {
+  try {
+    requireWallet();
+    const amount = parseUnits($("approveAmount").value || "0", 6);
+    if (amount === 0n) throw new Error("Approve amount must be greater than 0.");
+    setStatus($("approveStatus"), "Waiting for signature…");
+    const hash = await walletClient.writeContract({
+      address: config.tusd8Address, abi: ERC20_ABI, functionName: "approve",
+      args: [config.agentPayAddress, amount],
+    });
+    await waitReceipt(hash, "Approve");
+    setStatus($("approveStatus"), `Approved ${formatUnits(amount, 6)} tUSD8 for AgentPay.`, "ok");
+    log(`Approved ${formatUnits(amount, 6)} tUSD8 → AgentPay.`, "ok");
+  } catch (e) { setStatus($("approveStatus"), `Approve failed: ${shortErr(e)}`, "err"); log(`Approve failed: ${shortErr(e)}`, "err"); }
+}
+
+// --- step 2: create session -------------------------------------------------
+async function createSession() {
+  try {
+    requireWallet(); needDeployed();
+    const agent = $("agentAddr").value.trim() || account;
+    const merchant = $("merchantAddr").value.trim() || account;
+    const budget = parseUnits($("budget").value || "0", 6);
+    const perTxCap = parseUnits($("perTxCap").value || "0", 6);
+    const duration = BigInt(Math.round(parseFloat($("durationH").value || "0") * 3600));
+    setStatus($("sessionCreateStatus"), "Waiting for signature…");
+    const hash = await walletClient.writeContract({
+      address: config.agentPayAddress, abi: agentPayAbi, functionName: "createSession",
+      args: [getAddress(agent), getAddress(merchant), budget, perTxCap, duration],
+    });
+    const receipt = await waitReceipt(hash, "Create session");
+    const logs = await publicClient.getLogs({
+      address: config.agentPayAddress, event: agentPayAbi.find((e) => e.type === "event" && e.name === "SessionCreated"),
+      fromBlock: receipt.blockNumber, toBlock: receipt.blockNumber,
+    });
+    const sessionId = logs[0]?.args?.sessionId;
+    setStatus($("sessionCreateStatus"),
+      `Session <b>${sessionId}</b> created — budget ${formatUnits(budget, 6)} tUSD8, cap ${formatUnits(perTxCap, 6)} tUSD8, expires in ${$("durationH").value}h.`, "ok");
+    log(`Session ${sessionId} created (agent ${agent}, merchant ${merchant}).`, "ok");
+    for (const id of ["invoiceSessionId", "settleSessionId", "ctrlSessionId", "lookupSessionId"])
+      $(id).value = sessionId?.toString() ?? $(id).value;
+    await lookupSession();
+  } catch (e) { setStatus($("sessionCreateStatus"), `Create session failed: ${shortErr(e)}`, "err"); log(`Create session failed: ${shortErr(e)}`, "err"); }
+}
+
+// --- session lookup ---------------------------------------------------------
+async function lookupSession() {
+  try {
+    needDeployed();
+    const id = BigInt($("lookupSessionId").value || "0");
+    const s = await publicClient.readContract({
+      address: config.agentPayAddress, abi: agentPayAbi, functionName: "getSession", args: [id],
+    });
+    const [remaining, active] = await Promise.all([
+      publicClient.readContract({ address: config.agentPayAddress, abi: agentPayAbi, functionName: "remainingBudget", args: [id] }),
+      publicClient.readContract({ address: config.agentPayAddress, abi: agentPayAbi, functionName: "isActive", args: [id] }),
+    ]);
+    const expiry = new Date(Number(s.expiresAt) * 1000).toLocaleString();
+    setStatus($("sessionStatus"),
+      `Session <b>${id}</b> — <span class="pill ${active ? "green" : "red"}">${active ? "ACTIVE" : "INACTIVE"}</span><br>` +
+      `principal ${s.principal} · agent ${s.agent} · merchant ${s.merchant}<br>` +
+      `budget ${formatUnits(s.budget, 6)} · spent ${formatUnits(s.spent, 6)} · remaining ${formatUnits(remaining, 6)} tUSD8 · ` +
+      `per-tx cap ${formatUnits(s.perTxCap, 6)} tUSD8 · expires ${expiry} · revoked: ${s.revoked}`);
+  } catch (e) { setStatus($("sessionStatus"), `Lookup failed: ${shortErr(e)}`, "err"); }
+}
+
+// --- step 3: create invoice -------------------------------------------------
+async function createInvoice() {
+  try {
+    requireWallet(); needDeployed();
+    const sessionId = BigInt($("invoiceSessionId").value || "0");
+    const text = $("invoiceIdText").value.trim();
+    if (!text) throw new Error("Invoice ID text must not be empty.");
+    const amount = parseUnits($("invoiceAmount").value || "0", 6);
+    setStatus($("invoiceStatus"), "Waiting for signature…");
+    const hash = await walletClient.writeContract({
+      address: config.agentPayAddress, abi: agentPayAbi, functionName: "createInvoice",
+      args: [sessionId, invoiceIdBytes(text), amount],
+    });
+    await waitReceipt(hash, "Create invoice");
+    setStatus($("invoiceStatus"), `Invoice <b>${text}</b> (${formatUnits(amount, 6)} tUSD8) created on session ${sessionId}.`, "ok");
+    log(`Invoice "${text}" created on session ${sessionId} for ${formatUnits(amount, 6)} tUSD8.`, "ok");
+    $("settleInvoiceIdText").value = text;
+  } catch (e) { setStatus($("invoiceStatus"), `Create invoice failed: ${shortErr(e)}`, "err"); log(`Create invoice failed: ${shortErr(e)}`, "err"); }
+}
+
+// --- step 4: settle ---------------------------------------------------------
+async function settle() {
+  try {
+    requireWallet(); needDeployed();
+    const sessionId = BigInt($("settleSessionId").value || "0");
+    const text = $("settleInvoiceIdText").value.trim();
+    if (!text) throw new Error("Invoice ID text must not be empty.");
+    setStatus($("settleStatus"), "Waiting for signature…");
+    const hash = await walletClient.writeContract({
+      address: config.agentPayAddress, abi: agentPayAbi, functionName: "settleInvoice",
+      args: [sessionId, invoiceIdBytes(text)],
+    });
+    const receipt = await waitReceipt(hash, "Settle invoice");
+    const logs = await publicClient.getLogs({
+      address: config.agentPayAddress, event: agentPayAbi.find((e) => e.type === "event" && e.name === "PaymentSettled"),
+      fromBlock: receipt.blockNumber, toBlock: receipt.blockNumber,
+    });
+    const ev = logs[0]?.args;
+    setStatus($("settleStatus"), `Invoice <b>${text}</b> settled — ${formatUnits(ev?.amount ?? 0n, 6)} tUSD8 paid to the merchant. Receipt below.`, "ok");
+    log(`PaymentSettled: session ${sessionId}, invoice "${text}", ${formatUnits(ev?.amount ?? 0n, 6)} tUSD8 → ${ev?.merchant}.`, "ok");
+    showReceipt({ sessionId, invoiceIdText: text, invoiceId: invoiceIdBytes(text),
+      merchant: ev?.merchant, amount: ev?.amount, timestamp: ev?.timestamp, txHash: hash });
+    await refreshBalance();
+    await lookupSession();
+  } catch (e) { setStatus($("settleStatus"), `Settle failed: ${shortErr(e)}`, "err"); log(`Settle failed: ${shortErr(e)}`, "err"); }
+}
+
+function showReceipt(r) {
+  const rows = [
+    ["Session ID", r.sessionId.toString()],
+    ["Invoice ID (text)", r.invoiceIdText],
+    ["Invoice ID (bytes32)", r.invoiceId],
+    ["Merchant", r.merchant ?? "—"],
+    ["Amount", `${formatUnits(r.amount ?? 0n, 6)} tUSD8`],
+    ["Settled at", r.timestamp ? new Date(Number(r.timestamp) * 1000).toLocaleString() : "—"],
+    ["Transaction", r.txHash],
+    ["Event", "PaymentSettled (emitted exactly once per invoice)"],
+  ];
+  $("receiptTable").innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+  $("receiptLink").href = `${config.explorerUrl}/tx/${r.txHash}`;
+  $("receipt").style.display = "block";
+  $("receipt").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// --- principal controls -----------------------------------------------------
+async function topUp() {
+  try {
+    requireWallet(); needDeployed();
+    const sessionId = BigInt($("ctrlSessionId").value || "0");
+    const amount = parseUnits($("topupAmount").value || "0", 6);
+    setStatus($("ctrlStatus"), "Waiting for signature…");
+    const hash = await walletClient.writeContract({
+      address: config.agentPayAddress, abi: agentPayAbi, functionName: "topUp",
+      args: [sessionId, amount],
+    });
+    await waitReceipt(hash, "Top up");
+    setStatus($("ctrlStatus"), `Session ${sessionId} topped up by ${formatUnits(amount, 6)} tUSD8.`, "ok");
+    await lookupSession();
+  } catch (e) { setStatus($("ctrlStatus"), `Top-up failed: ${shortErr(e)}`, "err"); }
+}
+async function revoke() {
+  try {
+    requireWallet(); needDeployed();
+    const sessionId = BigInt($("ctrlSessionId").value || "0");
+    setStatus($("ctrlStatus"), "Waiting for signature…");
+    const hash = await walletClient.writeContract({
+      address: config.agentPayAddress, abi: agentPayAbi, functionName: "revokeSession",
+      args: [sessionId],
+    });
+    await waitReceipt(hash, "Revoke session");
+    setStatus($("ctrlStatus"), `Session ${sessionId} revoked — unspent balance refunded to the principal.`, "ok");
+    log(`Session ${sessionId} revoked; unspent funds refunded.`, "ok");
+    await refreshBalance(); await lookupSession();
+  } catch (e) { setStatus($("ctrlStatus"), `Revoke failed: ${shortErr(e)}`, "err"); }
+}
+async function refundExpired() {
+  try {
+    requireWallet(); needDeployed();
+    const sessionId = BigInt($("ctrlSessionId").value || "0");
+    setStatus($("ctrlStatus"), "Waiting for signature…");
+    const hash = await walletClient.writeContract({
+      address: config.agentPayAddress, abi: agentPayAbi, functionName: "refundExpired",
+      args: [sessionId],
+    });
+    await waitReceipt(hash, "Refund expired session");
+    setStatus($("ctrlStatus"), `Expired session ${sessionId} refunded to its principal.`, "ok");
+    await refreshBalance(); await lookupSession();
+  } catch (e) { setStatus($("ctrlStatus"), `Refund failed: ${shortErr(e)}`, "err"); }
+}
+
+// --- wire up ----------------------------------------------------------------
+$("btnConnect").addEventListener("click", connect);
+$("btnSwitch").addEventListener("click", async () => { try { await ensureChain(); } catch (e) { log(`Switch failed: ${shortErr(e)}`, "err"); } });
+$("btnApprove").addEventListener("click", approve);
+$("btnCreateSession").addEventListener("click", createSession);
+$("btnLookup").addEventListener("click", lookupSession);
+$("btnCreateInvoice").addEventListener("click", createInvoice);
+$("btnSettle").addEventListener("click", settle);
+$("btnTopUp").addEventListener("click", topUp);
+$("btnRevoke").addEventListener("click", revoke);
+$("btnRefundExpired").addEventListener("click", refundExpired);
+if (window.ethereum) {
+  window.ethereum.on("accountsChanged", () => location.reload());
+  window.ethereum.on("chainChanged", () => location.reload());
+}
+
+(async () => {
+  try { await loadAbi(); }
+  catch (e) { log(`ABI load failed: ${shortErr(e)}`, "err"); }
+  if (AGENT_PAY_NOT_DEPLOYED) {
+    const b = $("deployBanner");
+    b.style.display = "block";
+    b.innerHTML = "⚠️ <b>AgentPay is not deployed on the Aevum Testnet yet.</b> " +
+      "The demo is wired to a placeholder address (0x0000…0000) and contract calls will fail fast with a clear message. " +
+      "To go live: deploy (see README → Testnet deployment), then set the address in <code>demo/config.js</code>. " +
+      "The full flow is still provable headlessly — run <code>node demo/cli-demo.mjs</code> against a local anvil chain.";
+    log("AgentPay address is the placeholder — testnet calls will fail fast until deployment.", "warn");
+  } else {
+    log(`AgentPay contract: ${config.agentPayAddress}`);
+  }
+})();
+</script>
+</body>
+</html>

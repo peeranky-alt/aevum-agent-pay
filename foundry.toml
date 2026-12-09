@@ -1,0 +1,13 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+
+# Invariant campaign: 128 runs x 500 calls keeps `forge test` under ~2 min
+# while still exercising every handler action tens of thousands of times.
+[invariant]
+runs = 128
+depth = 500
+fail_on_revert = false
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

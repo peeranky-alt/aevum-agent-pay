@@ -1,0 +1,334 @@
+                        Aevum Builder Challenge #1
+Welcome, and thank you for joining Aevum Builder Challenge! We're thrilled to have you
+building with us. This starter kit is your single source of truth for the event - it covers
+everything from getting set up on testnet and grabbing faucet funds to submission
+requirements, judging criteria, and where to get help.
+If you're ever unsure where to start or what to do next, come back to this page first;
+chances are the answer is right here. If it isn't, our support channels are listed at the
+bottom and we're always happy to help. Now go build something great - we can't wait to
+see what you create.
+
+Contents
+  1.​   At a Glance
+  2.​   Getting Set Up on Testnet
+  3.​   Faucet & Test Funds
+  4.​   Key Resources
+  5.​   Submission Requirements
+  6.​   Judging Criteria
+  7.​   Rules & Eligibility
+  8.​   FAQ
+  9.​   Support & Where to Get Help
+
+1. At a Glance
+
+Item                                    Details
+Kickoff                                 16th November, 2026 / 14:00 HKT (06:00 UTC)
+Submission deadline                     11th December, 2026 / 16:00 HKT (08:00 UTC)
+Judging period                          12th - 14th December, 2026
+Winners announced                       15th December, 2026 / 14:00 HKT (06:00 UTC)
+Format                                  Fully online
+Team size                               Solo or teams of 2 to 4
+Tracks                                  Invoice Payments,
+                                        Payroll and Vesting,
+                                        Crowdfunding,
+                                        Confirmation of Payee,
+                                        Decentralized Payments,
+                                        Digital Ownership,
+                                        Native AI Assistants,
+                                        Or other business payment tools
+Prize pool                              A total prize pool of $1,500 paid in USDT
+                                            ●​ 1st Place: $800 USDT
+                                            ●​ 2nd Place: $500 USDT
+                                             ●​ 3rd Place: $200 USDT
+Network                                  QDay Aevum Testnet
+Submit                                   Submission on dorahacks.io/hackathon/qday
+Chat / help                              To be provided before event starts
+
+2. Getting Set Up on Testnet
+Step 1: Install prerequisites
+   1.​ Get a crypto wallet: https://metamask.com/
+   2.​ Wallet integration:
+        https://wiki.qday.info/Knowledge/technical/developer-guide/wallet-integration
+
+
+
+Step 2: Add the testnet to your wallet
+Option 1: One-click add-network page
+   1.​ Go to https://explorer-test.qday.info/
+   2.​ Click on Add QDay Testnet
+Option 2: Enter these values manually
+
+Field                                    Value
+Network name                             QDay Aevum Testnet
+RPC URL                                  https://rpc-test.qday.info
+WebSocket                                wss://rpc-test.qday.info
+Chain ID                                 44005
+Currency symbol                          tQDAY
+Block explorer                           https://explorer-test.qday.info/
+​
+Detailed guide: https://wiki.qday.info/guide/start/add-network
+
+Switch your wallet to this network before doing anything else.
+
+
+
+Step 3: Get test tokens
+Get some tQDAY or tUSD8 tokens for testing purpose:
+  1.​ Go to https://faucet.qday.info/en.
+  2.​ Paste your wallet address and request tokens.
+  3.​ Check your balance in the wallet or on the explorer.
+
+Detailed guide: https://wiki.qday.info/guide/start/faucet
+Step 4: Development Tools & Libraries
+Some suggested tools and libraries that can be used for development.
+
+        Name                    Description                           Category
+
+ Foundry          A blazing-fast, Rust-based                Tool / Framework
+                  development framework used to
+                  compile, test, and deploy smart
+                  contracts directly inside the terminal.
+
+ Hardhat          A flexible, JavaScript-based              Tool / Framework
+                  development environment that allows
+                  developers to run a local Ethereum
+                  network, test contracts, and debug
+                  Solidity code.
+
+ Remix            A web-based, interactive IDE that         Tool / Browser IDE
+                  allows developers to write, compile,
+                  and deploy smart contracts instantly
+                  from their browser without any local
+                  setup.
+
+ ethers.js        A lightweight JavaScript library used     Library
+                  to interact with the Ethereum
+                  blockchain and its ecosystem of nodes
+                  and wallets.
+
+ viem             A modern, highly optimized                Library
+                  TypeScript interface that serves as a
+                  fast and lightweight alternative to
+                  traditional Ethereum libraries.
+
+ wagmi            A collection of React Hooks that          Library / React Hooks Pack
+                  makes it easy for developers to
+                  connect user wallets, fetch balance
+                  data, and interact with smart
+                  contracts.
+Step 5: Smart Contract Developement
+Detailed guide:
+https://wiki.qday.info/Knowledge/technical/developer-guide/smart-contract-develop
+ment/
+
+
+
+Step 6: SDK and Code Examples
+Detailed guide:
+https://wiki.qday.info/Knowledge/technical/developer-guide/sdk-code-examples/
+
+
+
+Common gotchas
+Symptom                  Likely cause               Fix
+Balance is 0 after faucet Wallet is on the          Switch to the testnet and refresh
+                          wrong network
+Faucet says “try again   Cooldown / rate limit      See Faucet & Test Funds
+later”
+Timeouts, “nonce” or     Stale or wrong RPC         Re-copy the RPC URL from this sheet;
+“chain ID mismatch”      URL, or a stale wallet     reset wallet account activity if nonces
+errors                   cache                      are stuck
+Transaction fails with   Not enough test tokens     Request more tokens or ask in
+“insufficient funds”     for gas                    support
+Metamask Network         If your frontend           Check if your Metamask wallet is
+Mismatch                 application throws         manually set to the wrong network
+                         errors when calling        compared to what your code expects
+                         functions
+
+4. Key Resources
+
+Resource                                https://community.qday.io/guide/
+Hackathon website                       https://dorahacks.io/hackathon/2442/detail
+Official docs                           https://wiki.qday.info/Knowledge/technical/devel
+                                        oper-guide/getting-started/
+Quickstart / tutorial                   https://wiki.qday.info/Knowledge/technical/devel
+                                        oper-guide/getting-started/
+SDK(s)                                  https://wiki.qday.info/Knowledge/technical/devel
+                                        oper-guide/sdk-code-examples/
+
+Dapps                                   https://portal-test.qday.info/en/dashboard
+Block explorer                          https://explorer.qday.info/
+Faucet                                  https://faucet.qday.info/en
+tUSD8 Stablecoin Contract               0x456569838f1d43009A91ebA4263147Afd72334
+                                        83
+                                      an ERC-20 with 6 decimals
+GitHub org                            https://github.com/qday-io
+Telegram Community Channel            https://t.me/+kv0rv6T6Iiw4YzBl
+
+5. Submission Requirements
+Deadline: 11th December, 2026 / 16:00 HKT (08:00 UTC). Late submissions not
+accepted
+Submit at: dorahacks.io/hackathon/qday
+Technical Deliverables
+
+  ●​ Open Source Codebase: A public GitHub repository link containing your clean,
+     readable code.
+  ●​ Aevum Blockchain Integration: Evidence that your application utilizes the QDay
+     infrastructure (such as smart contracts, ERC-8004, QDay dapps).
+  ●​ Live Deployment: A functional demo, prototype interface, or access to the
+     packaged Docker image executing the application logic.
+
+Documentation & Presentation
+
+  ●​ Video Pitch & Demo: Top 5 projects will be invited to a 3 to 5-minute video call
+     presentation demonstrating the live, operational workflow of the application.
+  ●​ Project Documentation: A brief overview explaining the problem your
+     application solves, its system architecture, the core workflows, and a list of
+     technologies used.
+
+Pre-submit checklist
+☐ Submitted before the deadline (submit early; portals get slow at the end)
+☐ Repo is public and opens in a logged-out browser
+☐ No private keys, .env files or API keys in the repo or commit history
+☐ README lets a stranger run the project
+☐ Contract/app is deployed on the official testnet, not another network
+☐ Demo video link works without login
+☐ All team members are listed and registered
+
+6. Judging Criteria
+
+ Criterion                Weight     What it means
+
+ User Experience &        15         Intuitive UI, rapid onboarding, and accessible
+ Presentation                        design with clear status and error feedback
+                                     across devices.
+                                   Clear, compelling pitch communicating the core
+                                   problem and narrative.
+
+ Demo Clear and           10       Reliable, reproducible testnet demo showcasing
+ well-structured                   live on-chain activity and agent execution.
+
+                                   Covers both the core end-to-end flow and
+                                   edge/failure handling within the time limit.
+
+ Comprehensive            10       Complete README with clean setup steps,
+ documentation,                    architecture diagrams, and API references.
+ detailing the use and
+ integration of each               Clear breakdown of platform integrations,
+ technology involved               known assumptions, limitations, and a roadmap.
+
+ Innovation and           20       Novel concept, architecture, or business model
+ originality                       that moves beyond default templates.
+
+                                   Creative, non-trivial use of autonomous agents
+                                   and agentic payment mechanisms.
+
+ Technical quality and    15       Deep, correct platform use (smart accounts,
+ platform integration              scoped sessions, budgets, and expiry).
+
+                                   Robust, clean, well-tested code that handles
+                                   retries, idempotency, and async failures
+                                   gracefully.
+
+ Real-world utility and   15       Solves a validated problem for a clear audience
+ market potential                  with genuine willingness to pay.
+
+                                   Realistic distribution plan, fit with
+                                   merchant/agent workflows, and a viable path to
+                                   mainnet.
+
+ Safety, trust and        15       Strict guardrails: least-privilege sessions, budget
+ controls                          caps, secure key storage, and injection
+                                   protection.
+
+                                   Transparent audit trails, verifiable receipts, and
+                                   easy user revocation/approval controls.
+
+ Total                    100
+
+7. Eligibility
+   ●​ Who can enter: Solidity and EVM developers, payment and fintech engineers,
+      Web2 developers exploring Web3, and hackathon veterans
+   ●​ Build Constraints: All code must be developed during the build window. All
+      smart contracts must run on the Aevum testnet with test tokens only
+8. Suggested Technologies
+Core Smart Contract Infrastructure (All Tracks)
+The absolute baseline tools needed to compile, deploy, and test smart contracts:
+   ●​ Solidity: The primary contract language.
+   ●​ Foundry or Hardhat: For local testing, scripts, and deployment to the Ethereum
+      testnet (e.g., Sepolia).
+   ●​ OpenZeppelin Contracts: Audited templates for ERC-20 (for the tUSD8
+      stablecoin), ERC-721/ERC-1155 (for digital ownership), and standard access
+      controls (Ownable, AccessControl).
+Track-Specific Libraries & Protocols
+Payments & Streaming Tracks
+(Invoice Payments, Payroll & Vesting, Decentralized Payments, Open Innovation)
+
+   ●​ Sablier or Superfluid: Open-source streaming protocols to handle per-second
+      token distributions for the Payroll and Vesting track.
+   ●​ ERC-4337 (Account Abstraction): Highly recommended for Decentralized
+      Payments. Utilizing smart accounts (via toolkits like Biconomy, ZeroDev, or Safe)
+      allows features like passkey logins, session keys, and gasless transactions (paying
+      gas with tUSD8 instead of testnet ETH).
+   ●​ ERC-8004 Registry: The specific identity-to-address standard required to build
+      the Confirmation of Payee security flow.
+
+Digital Ownership Track
+   ●​ IPFS or Arweave (via Pinata / Thirdweb): Decentralized storage networks to
+       securely host the rich metadata, images, and legal terms associated with digital
+       assets.
+   ●​ ERC-6551 (Token Bound Accounts): Allows an NFT to own its own crypto
+       wallet. Extremely useful for developers building advanced digital ownership
+       models (e.g., an in-game avatar that directly owns its own items or an invoice
+       contract that holds its own payment history).
+
+Native AI Assistants Track
+To connect autonomous AI agents with Ethereum testnet capabilities:
+
+   ●​ Coinbase AgentKit or Eliza Framework: Developer frameworks that give AI
+      agents the ability to read on-chain balances, sign transactions, deploy tokens, and
+      execute logic autonomously via standard LLMs.
+   ●​ Galadriel or Near AI: Platforms providing verifiable on-chain AI execution and
+      inference directly linked to EVM testnets.
+   ●​ LangChain / OpenAI SDKs: Standard tools for text-based assistant interfaces
+      that interface with Web3 backend APIs.
+Frontend & Wallet Integration
+Components to link the user UI or the AI interface to the blockchain network:
+
+   ●​ Viem or Ethers.js: Modern, lightweight JavaScript libraries to read block data
+      and send signed transactions to your testnet.
+   ●​ Wagmi & RainbowKit: The standard React hook libraries to implement a clean
+      "Connect Wallet" button for human users.
+   ●​ Encrypted Private Key Modules (for AI): Secure key management tools (like
+      AWS KMS or environment-scoped secure enclaves) to let autonomous AI
+      Assistants securely sign testnet transactions without exposed credentials.
+
+Data Indexing, Querying & Automation
+Essential for trackers, histories, dashboards, and automated triggers:
+
+   ●​ The Graph or Envio: To build subgraphs that index events like InvoicePaid,
+      AssetMinted, or StreamCreated. This ensures the UI displays historical receipts and
+      records instantly without slowing down from direct RPC queries.
+   ●​ Chainlink Automation: Off-chain triggers to automate logic like crowdfunding
+      deadline refunds, milestone escrow releases, or automated recurring payroll payouts.
+
+9. Support & Where to Get Help
+
+Stuck on something? Our team is here for you throughout the hackathon. The fastest way to
+get answers is our Discord server, where our team is available 6 hours per day. During
+those hours, drop your question in the designated help channel and someone will get back
+to you as soon as possible.
+
+
+              Discord Server                       To be provided before event starts
+
+                           Monday                 10am - 6pm HKT (2am - 10am UTC)
+
+                          Tuesday                 10am - 6pm HKT (2am - 10am UTC)
+
+  Office Hours           Wednesday                10am - 6pm HKT (2am - 10am UTC)
+
+                          Thursday                10am - 6pm HKT (2am - 10am UTC)
+
+                            Friday                10am - 6pm HKT (2am - 10am UTC)
+

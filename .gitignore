@@ -1,0 +1,15 @@
+# Secrets — never commit
+deployer.key
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+
+# Foundry
+/out
+/cache
+/broadcast
+
+# Node
+node_modules/

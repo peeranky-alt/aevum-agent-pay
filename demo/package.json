@@ -1,0 +1,1 @@
+{"dependencies":{"viem":"^2.37.3"},"description":"Headless CLI demo for Aevum Agent Pay (Aevum Builder Challenge #1) — runs the full session/invoice/settle flow against a local anvil chain.","engines":{"node":">=20"},"name":"aevum-agent-pay-demo","private":true,"scripts":{"demo":"node cli-demo.mjs"},"type":"module","version":"1.0.0"}
