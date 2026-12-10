@@ -10,9 +10,9 @@
 |---|---|
 | **Network** | QDay Aevum Testnet — chain 44005, RPC `https://rpc-test.qday.info`, explorer `https://explorer-test.qday.info` |
 | **Stablecoin** | tUSD8 `0x456569838f1d43009A91ebA4263147Afd7233483` (ERC-20, 6 decimals) |
-| **AgentPay contract** | ⏳ **PENDING — not deployed yet.** Deployer holds 0 tQDAY; deployment is blocked on faucet funding only. See [Testnet deployment](#testnet-deployment). |
+| **AgentPay contract** | [`0xd02dc020614FceC7847bF038106A9373ee899D0c`](https://explorer-test.qday.info/address/0xd02dc020614FceC7847bF038106A9373ee899D0c) — deployed 2026-12-10, [deploy tx](https://explorer-test.qday.info/tx/0x1b25cb2ffaaa5ea1f17bddcb3162358f6b9ccc27fd01728718c405b25321b581) |
 | **Tests** | 66 Foundry tests pass (unit + fuzz + invariant) — `forge test` |
-| **Demo** | Browser UI in `demo/` + headless CLI demo proven against local anvil |
+| **Demo** | Browser UI in `demo/` + `demo/live-demo.mjs` live testnet flow (session → invoice → settle → revoke, real txs below) + local anvil CLI demo |
 
 ## The problem
 
@@ -201,12 +201,9 @@ Revert reasons surface in the UI (e.g. try settling the same invoice twice and w
 it fail with `InvoiceAlreadyPaid`). The demo wallet plays all three roles by default;
 paste different agent/merchant addresses to split the roles across wallets.
 
-> ⚠️ **Until AgentPay is deployed on the testnet**, `demo/config.js` holds the
-> `0x0000…0000` placeholder and the page shows a banner saying so — contract calls
-> fail fast with a clear message instead of calling the wrong contract. After
-> deployment, paste the address into `demo/config.js` (and
-> `deployments/aevum-testnet.json`) and reload. The flow is fully provable today
-> against local anvil via the CLI demo below.
+> ✅ **Live on testnet:** `demo/config.js` points at the deployed AgentPay
+> [`0xd02dc020614FceC7847bF038106A9373ee899D0c`](https://explorer-test.qday.info/address/0xd02dc020614FceC7847bF038106A9373ee899D0c).
+> `node demo/live-demo.mjs` replays the full flow on chain 44005 with real tUSD8.
 
 ### CLI demo (headless, local anvil — no browser, no wallet)
 
@@ -260,25 +257,26 @@ Latest run: **66 passed, 0 failed, 0 skipped** (2026-12-04, Foundry).
 | Faucet | `https://faucet.qday.info/en` |
 | tUSD8 | `0x456569838f1d43009A91ebA4263147Afd7233483` (ERC-20, 6 decimals) |
 | Deployer | `0x772C42a4A0fe758C5a67Ee2FF4B3A47eB0e5b5a1` |
-| **AgentPay** | **⏳ PENDING — not deployed yet** |
+| **AgentPay** | [`0xd02dc020614FceC7847bF038106A9373ee899D0c`](https://explorer-test.qday.info/address/0xd02dc020614FceC7847bF038106A9373ee899D0c) |
 
-**Status (honest):** the deploy script is written and proven — `script/Deploy.s.sol`
-simulates cleanly against the live Aevum RPC (`forge script … --rpc-url
-https://rpc-test.qday.info`, no broadcast) and the full flow was smoke-tested on a
-local anvil chain (`script/SmokeTest.s.sol`). What is missing is **gas**: the deployer
-holds 0 tQDAY and the faucet step is blocked on human verification, so no deployment
-transaction has been sent. The deployer nonce on Aevum is still 0.
+**Status: deployed + live-verified 2026-12-10.** Deploy tx
+[`0x1b25cb2ffaaa5ea1f17bddcb3162358f6b9ccc27fd01728718c405b25321b581`](https://explorer-test.qday.info/tx/0x1b25cb2ffaaa5ea1f17bddcb3162358f6b9ccc27fd01728718c405b25321b581).
+Live smoke test (`demo/live-demo.mjs`, session 0): principal escrowed 4 tUSD8
+(cap 2), merchant invoiced 1.5 tUSD8, agent settled —
+[settle tx](https://explorer-test.qday.info/tx/0x21030468be1af9b58556ee73580553ef41f5e96da4091dcc5be5159be6f5dc77),
+`PaymentSettled` emitted, merchant received 1.5 tUSD8; double-settle reverts
+`InvoiceAlreadyPaid`; revoke refunded the unspent 2.5 tUSD8
+([revoke tx](https://explorer-test.qday.info/tx/0x3a107c7e31170e33e517d6c7beb5a2c3120d29bc334ea19c5d3c60445880ad30)).
+Full tx list in `deployments/aevum-testnet.json`.
 
-Once funded, deployment is:
+Deployment command used:
 
 ```bash
 export PRIVATE_KEY=$(cat deployer.key)   # never committed; see .gitignore
 forge script script/Deploy.s.sol --rpc-url https://rpc-test.qday.info --broadcast
 ```
 
-Then record the address in `deployments/aevum-testnet.json` (currently
-`"status": "pending-funds"`, `"agentPay": null`) and in `demo/config.js`, and rebuild
-the Docker image. MockTUSD8 must never be deployed to testnet.
+MockTUSD8 was never deployed to testnet.
 
 ## Judging-criteria mapping
 
@@ -294,7 +292,6 @@ the Docker image. MockTUSD8 must never be deployed to testnet.
 
 ## Limitations & roadmap
 
-- **Testnet deployment pending funds** (see above) — the live demo goes live the moment the deployer is funded; the local CLI demo proves the flow meanwhile.
 - **Single merchant per session** by design (least privilege); multi-merchant sessions or a merchant allow-list are a follow-up.
 - **No indexer yet**: receipts are read from events via the explorer / `getLogs`. A subgraph (The Graph/Envio) indexing `PaymentSettled` would give instant receipt history in the UI.
 - **No ERC-8004 agent identity** yet: agent addresses are raw for now; registering agents in the ERC-8004 registry would add confirmation-of-payee.
@@ -305,7 +302,7 @@ the Docker image. MockTUSD8 must never be deployed to testnet.
 - [x] README lets a stranger run the project (browser demo, CLI demo, tests)
 - [x] No private keys, `.env` files or API keys in the repo or commit history (`.gitignore` covers `deployer.key`, `.env`, `out/`, `cache/`, `node_modules/`). The only keys in the repo are anvil's publicly-known deterministic *test* keys in `demo/cli-demo.mjs`, labelled as such — worthless outside a local anvil chain.
 - [x] Contract/app targets the official testnet (chain 44005, real tUSD8), not another network
-- [ ] Contract deployed on the official testnet — **pending faucet funds** (see above)
+- [x] Contract deployed on the official testnet — [`0xd02dc020614FceC7847bF038106A9373ee899D0c`](https://explorer-test.qday.info/address/0xd02dc020614FceC7847bF038106A9373ee899D0c), live smoke settled 1.5 tUSD8
 - [ ] Demo video link (top-5 presentation; to be recorded once deployed)
 - [ ] Repo public, team registered on DoraHacks (submission step, not in this repo)
 
@@ -321,13 +318,13 @@ the Docker image. MockTUSD8 must never be deployed to testnet.
 │   └── SmokeTest.s.sol       # local anvil end-to-end smoke test
 ├── demo/
 │   ├── index.html            # browser demo (viem via CDN, MetaMask)
-│   ├── config.js             # chain + token + AgentPay address (placeholder until deployed)
+│   ├── config.js             # chain + token + deployed AgentPay address
 │   ├── agentpay-abi.json     # ABI generated from out/AgentPay.sol/AgentPay.json
 │   ├── cli-demo.mjs          # headless end-to-end demo (anvil)
 │   ├── server.mjs            # zero-dependency static server (port 8080)
 │   └── package.json          # viem only
 ├── deployments/
-│   └── aevum-testnet.json    # deployment record (status: pending-funds)
+│   └── aevum-testnet.json    # deployment record (status: deployed, live smoke txs)
 ├── Dockerfile                # serves the demo on :8080
 ├── foundry.toml
 └── README.md

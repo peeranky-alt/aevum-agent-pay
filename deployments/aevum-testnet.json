@@ -5,8 +5,28 @@
   "explorer": "https://explorer-test.qday.info",
   "tusd8": "0x456569838f1d43009A91ebA4263147Afd7233483",
   "deployer": "0x772C42a4A0fe758C5a67Ee2FF4B3A47eB0e5b5a1",
-  "agentPay": null,
-  "txHash": null,
-  "status": "pending-funds",
-  "notes": "Deployer holds 0 tQDAY as of 2026-12-04 (verified on-chain); deployment is blocked on faucet funding only. The deploy script was proven end-to-end on a local anvil chain (AgentPay 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 in the smoke test; Deploy.s.sol itself deployed 0xd02dc020614FceC7847bF038106A9373ee899D0c locally) and simulates cleanly against the live Aevum RPC (forge script, no broadcast). Because the deployer nonce on Aevum is still 0, the real deployment is predicted to land at 0xd02dc020614FceC7847bF038106A9373ee899D0c — update agentPay/txHash and set status to deployed after the real broadcast. MockTUSD8 must never be deployed to testnet."
+  "agentPay": "0xd02dc020614FceC7847bF038106A9373ee899D0c",
+  "txHash": "0x1b25cb2ffaaa5ea1f17bddcb3162358f6b9ccc27fd01728718c405b25321b581",
+  "status": "deployed",
+  "notes": "Deployed 2026-12-10 after Discord faucet claim (1 tQDAY + 5 tUSD8). Live smoke: session 0, budget 4 tUSD8, cap 2, invoice 1.5 settled to merchant, double-settle reverts, revoke refunded 2.5. Reproduce with demo/live-demo.mjs (principal key from deployer.key, never committed). MockTUSD8 never deployed to testnet.",
+  "deployedAt": "2026-12-10",
+  "explorerAddress": "https://explorer-test.qday.info/address/0xd02dc020614FceC7847bF038106A9373ee899D0c",
+  "explorerTx": "https://explorer-test.qday.info/tx/0x1b25cb2ffaaa5ea1f17bddcb3162358f6b9ccc27fd01728718c405b25321b581",
+  "liveSmokeTest": {
+    "sessionId": 0,
+    "principal": "0x772C42a4A0fe758C5a67Ee2FF4B3A47eB0e5b5a1",
+    "agent": "0xD5dd35034659B38ea35ca38aA22c58fBf5EB35f0",
+    "merchant": "0xdB15b6bd1f5CEa2CF33BEAE5A2b291ea12CCf61A",
+    "budgetTUSD8": "4",
+    "perTxCapTUSD8": "2",
+    "invoiceTUSD8": "1.5",
+    "refundedTUSD8": "2.5",
+    "approveTx": "0xf3a969d3d886de5c05dddefe6632b676e85ede02d0060e32f2acadc2e0e694e2",
+    "createSessionTx": "0x40699410e5da1352553399036ac9fb630f6d08e5f5b8efd55792d83bc49a2652",
+    "createInvoiceTx": "0x9b416e4bf89c0916cfce5cd621cd10dee4227066197f1ee72e11f6efee4ba857",
+    "settleTx": "0x21030468be1af9b58556ee73580553ef41f5e96da4091dcc5be5159be6f5dc77",
+    "revokeTx": "0x3a107c7e31170e33e517d6c7beb5a2c3120d29bc334ea19c5d3c60445880ad30",
+    "doubleSettle": "reverts InvoiceAlreadyPaid (simulated)",
+    "date": "2026-12-10"
+  }
 }

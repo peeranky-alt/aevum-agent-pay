@@ -6,11 +6,8 @@
 //    deployment") and copy the deployed contract address below.
 // 2. Reload demo/index.html — the page reads this file at load time.
 //
-// Until then the placeholder below is intentionally NOT a real contract
-// address (0x0000...0000), so every contract call fails fast with a clear
-// "AgentPay is not deployed yet" message instead of silently calling the
-// wrong contract. The demo is fully reviewable and runnable against a local
-// anvil deployment: the CLI demo (demo/cli-demo.mjs) does exactly that.
+// Deployed 2026-12-10; live smoke test in demo/live-demo.mjs, record in
+// deployments/aevum-testnet.json.
 
 export const config = {
   // QDay Aevum Testnet (chain 44005) — see starter-kit.txt §2.
@@ -22,11 +19,8 @@ export const config = {
   // Real tUSD8 on the Aevum Testnet: ERC-20, 6 decimals.
   tusd8Address: "0x456569838f1d43009A91ebA4263147Afd7233483",
 
-  // AgentPay contract address on the Aevum Testnet.
-  // ⏳ PENDING — not deployed yet (deployer holds 0 tQDAY; the faucet step
-  // is blocked on human verification). Fill this in after deployment and
-  // record it in deployments/aevum-testnet.json.
-  agentPayAddress: "0x0000000000000000000000000000000000000000",
+  // AgentPay contract address on the Aevum Testnet (deployed 2026-12-10).
+  agentPayAddress: "0xd02dc020614FceC7847bF038106A9373ee899D0c",
 };
 
 export const AGENT_PAY_NOT_DEPLOYED =
