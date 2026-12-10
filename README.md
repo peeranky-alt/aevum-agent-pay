@@ -12,6 +12,7 @@
 | **Stablecoin** | tUSD8 `0x456569838f1d43009A91ebA4263147Afd7233483` (ERC-20, 6 decimals) |
 | **AgentPay contract** | [`0xd02dc020614FceC7847bF038106A9373ee899D0c`](https://explorer-test.qday.info/address/0xd02dc020614FceC7847bF038106A9373ee899D0c) — deployed 2026-12-10, [deploy tx](https://explorer-test.qday.info/tx/0x1b25cb2ffaaa5ea1f17bddcb3162358f6b9ccc27fd01728718c405b25321b581) |
 | **Tests** | 66 Foundry tests pass (unit + fuzz + invariant) — `forge test` |
+| **Demo video** | ▶ [Watch the 1:54 demo](https://raw.githubusercontent.com/peeranky-alt/aevum-agent-pay/main/demo/aevum-agent-pay-demo.mp4) (`demo/aevum-agent-pay-demo.mp4`) |
 | **Demo** | Browser UI in `demo/` + `demo/live-demo.mjs` live testnet flow (session → invoice → settle → revoke, real txs below) + local anvil CLI demo |
 
 ## The problem
